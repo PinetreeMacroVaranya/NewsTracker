@@ -44,6 +44,26 @@ MATERIAL_KEYWORDS = [
     "profit warning", "layoffs", "strike", "election", "war", "conflict",
     "ban", "export control", "supply chain", "shortage", "stimulus",
     "budget", "deficit", "currency", "devaluation", "yield", "bond",
+    # ticker/company-level financial relevance
+    "shares", "stock", "price target", "analyst", "rating", "dividend",
+    "buyback", "share repurchase", "quarterly", "revenue", "net income",
+    "profit", "loss", "contract", "deal", "partnership", "product launch",
+    "ceo", "cfo", "executive", "resign", "appoint", "fraud", "probe",
+    "settlement", "fine", "outlook", "forecast", "results", "filing", "sec",
+    "listing", "delisting", "spinoff", "restructuring", "capex", "etf",
+    "fund flow", "holdings", "index", "commodity", "oil price", "gold price",
+]
+
+# News about these topics is never relevant to an investment thesis and
+# gets dropped outright, even if a headline happens to mention a ticker's
+# company name (e.g. a celebrity news story that name-drops a brand).
+EXCLUDE_KEYWORDS = [
+    "celebrity", "actress", "actor", "singer", "musician", "kardashian",
+    "royal family", "wedding", "divorce", "red carpet", "premiere",
+    "grammy", "oscar", "emmy", "box office", "dating", "engagement",
+    "reality tv", "influencer", "tiktok star", "instagram star",
+    "fashion week", "runway", "album release", "concert tour",
+    "horoscope", "recipe", "celebrity chef", "gossip",
 ]
 
 KNOWN_UNDERLYINGS = {
@@ -72,10 +92,17 @@ def _clean_summary(text, max_len=220):
     return text[:max_len].rsplit(" ", 1)[0] + ("…" if len(text) > max_len else "")
 
 
+def _is_excluded(text):
+    lower = text.lower()
+    return any(kw in lower for kw in EXCLUDE_KEYWORDS)
+
+
 def _is_material(text, require_material):
+    lower = text.lower()
+    if _is_excluded(lower):
+        return False
     if not require_material:
         return True
-    lower = text.lower()
     return any(kw in lower for kw in MATERIAL_KEYWORDS)
 
 
@@ -179,7 +206,9 @@ def scan_all(config):
         if underlying_query:
             print(f"  + underlying/benchmark: {underlying_query}")
             items += fetch_google_news(underlying_query, lookback, max(2, limit // 2))
-        out["tickers"][ticker] = dedupe(items)[:limit]
+        items = dedupe(items)
+        items = [it for it in items if _is_material(it["title"] + " " + it["summary"], require_material=True)]
+        out["tickers"][ticker] = items[:limit]
         time.sleep(0.5)
 
     for theme in config.get("themes", []):
@@ -211,14 +240,18 @@ def _split_sentences(text):
 
 def offline_summary(title, snippet):
     sentences = _split_sentences(snippet)
-    first = sentences[0] if sentences else ""
-    if first and first.lower() not in title.lower():
-        summary = f"{title.strip()} — {first.strip()}"
+    if len(sentences) >= 2:
+        summary = f"{sentences[0].strip()} {sentences[1].strip()}"
+    elif len(sentences) == 1:
+        summary = sentences[0].strip()
     else:
+        summary = ""
+    # snippet was too thin/empty to build a real gist -> fall back to the headline
+    if len(summary.split()) < 6:
         summary = title.strip()
     words = summary.split()
-    if len(words) > 40:
-        summary = " ".join(words[:40]) + "…"
+    if len(words) > 45:
+        summary = " ".join(words[:45]) + "…"
     return summary
 
 
@@ -230,7 +263,7 @@ def hf_summary(title, snippet):
         resp = requests.post(
             HF_MODEL_URL,
             headers={"Authorization": f"Bearer {HF_API_TOKEN}"},
-            json={"inputs": text, "parameters": {"max_length": 40, "min_length": 10}},
+            json={"inputs": text, "parameters": {"max_length": 55, "min_length": 20}},
             timeout=20,
         )
         resp.raise_for_status()
@@ -372,12 +405,6 @@ def _add_news_section(doc, section_title, topic_dict):
             src_run = bullet.add_run(f"[{item.get('source','')}]")
             src_run.italic = True
             src_run.font.size = Pt(9)
-            if item.get("link"):
-                link_p = doc.add_paragraph()
-                link_p.paragraph_format.left_indent = Pt(18)
-                lr = link_p.add_run(item["link"])
-                lr.font.size = Pt(8)
-                lr.font.color.rgb = RGBColor(0x55, 0x55, 0x55)
         doc.add_paragraph()
 
 
