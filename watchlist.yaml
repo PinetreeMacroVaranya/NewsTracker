@@ -1,0 +1,81 @@
+# ---------------------------------------------------------------------------
+# watchlist.yaml
+# Edit this file to control what the scanner looks for.
+# You can add/remove as many entries as you like under each list.
+# ---------------------------------------------------------------------------
+
+# Security tickers (equities, ETFs, indices). Use Yahoo Finance style symbols
+# where possible, e.g. AAPL, SPY, ^NSEI, 0700.HK
+# Note: Yahoo Finance uses a hyphen for share classes (BRK-B, not "BRK B").
+tickers:
+  - ARGT
+  - CANC
+  - COPX
+  - CRAK
+  - DARP
+  - DBA
+  - DVYE
+  - EUAD
+  - EWC
+  - EWJ
+  - EWS
+  - EWU
+  - EWZ
+  - FCG
+  - FXI
+  - GDX
+  - GLD
+  - GRID
+  - GVAL
+  - HFGM
+  - IEUS
+  - IWM
+  - IXC
+  - IXG
+  - IYH
+  - KROP
+  - LIT
+  - NNRG.U     # if this fails to resolve on Yahoo Finance, try "NNRG-U" or "NNRG.UN"
+  - PAVE
+  - PPLT
+  - SCJ
+  - SIL
+  - SJB
+  - SLV
+  - TAN
+  - TUR
+  - URNM
+  - VFLO
+  - WCLD
+  - WDGF
+  - WEAT
+  - WELD
+  - WRTH
+  - XLB
+  - XLI
+  - ABXXF
+  - BRK-B
+  - JMIA
+  - SII
+  - SRUUF
+
+# Themes / tags to track (free text, used as search queries)
+themes:
+  - "artificial intelligence regulation"
+  - "interest rate policy"
+  - "semiconductor supply chain"
+
+# Countries to track for macro / material events
+countries:
+  - "India"
+  - "United Kingdom"
+  - "United States"
+  - "Singapore"
+  - "China"
+  - "Hong Kong"
+
+# How far back to look for news, in hours
+lookback_hours: 24
+
+# Max headlines kept per (ticker/theme/country) after filtering & de-dup
+max_items_per_topic: 8
