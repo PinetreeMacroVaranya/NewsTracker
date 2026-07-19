@@ -1,0 +1,33 @@
+name: Daily Market & News Brief
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "15 7 * * 1-5"
+
+jobs:
+  build-report:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repo
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run scanner
+        env:
+          HF_API_TOKEN: ${{ secrets.HF_API_TOKEN }}
+        run: python main.py --config config/watchlist.yaml --out output/report.docx
+
+      - name: Upload report as workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: market-brief-${{ github.run_number }}
+          path: output/report.docx
+          retention-days: 14
