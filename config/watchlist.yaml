@@ -1,0 +1,67 @@
+tickers:
+  - ARGT
+  - CANC
+  - COPX
+  - CRAK
+  - DARP
+  - DBA
+  - DVYE
+  - EUAD
+  - EWC
+  - EWJ
+  - EWS
+  - EWU
+  - EWZ
+  - FCG
+  - FXI
+  - GDX
+  - GLD
+  - GRID
+  - GVAL
+  - HFGM
+  - IEUS
+  - IWM
+  - IXC
+  - IXG
+  - IYH
+  - KROP
+  - LIT
+  - NNRG.U
+  - PAVE
+  - PPLT
+  - SCJ
+  - SIL
+  - SJB
+  - SLV
+  - TAN
+  - TUR
+  - URNM
+  - VFLO
+  - WCLD
+  - WDGF
+  - WEAT
+  - WELD
+  - WRTH
+  - XLB
+  - XLI
+  - ABXXF
+  - BRK-B
+  - JMIA
+  - SII
+  - SRUUF
+
+themes:
+  - "artificial intelligence regulation"
+  - "interest rate policy"
+  - "semiconductor supply chain"
+
+countries:
+  - "India"
+  - "United Kingdom"
+  - "United States"
+  - "Singapore"
+  - "China"
+  - "Hong Kong"
+
+lookback_hours: 24
+max_items_per_topic: 8
